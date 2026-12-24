@@ -461,7 +461,7 @@ function shareBox() {
     <div class="sharebtns">
       <button type="button" class="cbtn ghostc" id="pdfBtn">${IC.doc}<b>見積書をPDFで保存する</b><span>印刷の画面で「PDFに保存」を選んでください</span></button>
       <a class="cbtn ghostc line" id="lineBtn" href="#" target="_blank" rel="noopener">${IC.chat}<b>見積もり内容を家族にLINEで共有する</b><span>金額と当社の連絡先が入った文章を送れます</span></a>
-      <a class="cbtn ghostc" id="selfMail" href="mailto:">${IC.mail}<b>見積もり内容を自分にメールで送る</b><span>メールの作成画面が開きます。宛先にご自分のメールアドレスを入れて送ってください</span></a>
+      <a class="cbtn ghostc" id="selfMail" href="mailto:">${IC.mail}<b>見積もり内容を自分または家族にメールで送る</b><span>メールの作成画面が開きます。宛先にご自分のメールアドレスか家族のメールアドレスを入れて送ってください</span></a>
     </div>
     <p class="cnote">メールアプリやLINEが開かない場合は、見積書をPDFで保存してください。</p>
   </div>`;
@@ -1048,7 +1048,7 @@ function openMailPick(href) {
   let el = document.getElementById('mailPick');
   if (!el) { el = document.createElement('div'); el.id = 'mailPick'; document.body.appendChild(el); }
   el.innerHTML = `<div class="mp-box" role="dialog" aria-modal="true" aria-labelledby="mpT"><h3 id="mpT">メールの送り方を選んでください</h3>
-    <p class="empty" style="margin:0 0 10px">${m.to ? `宛先：<b>${esc(m.to)}</b>` : '宛先は空欄です。ご自分のメールアドレスを入れて送ってください。'}</p>
+    <p class="empty" style="margin:0 0 10px">${m.to ? `宛先：<b>${esc(m.to)}</b>` : '宛先は空欄です。ご自分か家族のメールアドレスを入れて送ってください。'}</p>
     <div class="mp-btns">
       <a class="btn" href="${esc(gmail)}" target="_blank" rel="noopener" data-mp="gmail">Gmailで開く</a>
       <a class="btn" href="${esc(outlook)}" target="_blank" rel="noopener" data-mp="outlook">Outlookで開く</a>
