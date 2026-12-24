@@ -13,6 +13,8 @@ window.FUNERAL_PRICING = {
   membershipUrl: "https://www.lupinushall.com/%E3%81%8A%E8%91%AC%E5%BC%8F%E8%B2%BB%E7%94%A8%E3%81%8C%E3%81%8A%E5%AE%89%E3%81%8F%E3%81%AA%E3%82%8B%E3%81%8A%E5%BE%97%E3%81%AA%E4%BC%9A%E5%93%A1%E5%88%B6%E5%BA%A6-%E3%83%AB%E3%83%94%E3%83%8A%E3%82%B9%E5%AE%89%E3%82%89%E3%81%8E%E4%BC%9A/",
   // お見積結果の相談ボタン。mail 宛に見積もり内容入りのメールを作成、phone に電話をかけます
   contact: { email: "lupinusstaff@gmail.com", phone: "0120-117-628" },
+  // 見積書（PDF）とLINE共有に入れる会社情報
+  company: { name: "株式会社ライフサポートルピナス", zip: "〒737-0001", address: "広島県呉市阿賀北8-2-25", freeDial: "0120-117-628", url: "https://www.lupinushall.com/" },
   // 安らぎ会の会員制度（2026-12-20 会社回答）
   // joinFee: 通常の入会金。campaign に期間と金額を入れると、その期間だけ入会金が変わります（例: { fee: 5000, from: "2027-01-01", until: "2027-03-31", label: "春の入会キャンペーン" }）
   membership: {
