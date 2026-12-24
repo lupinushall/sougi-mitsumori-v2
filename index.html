@@ -254,8 +254,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;padding-block:24p
 <div id="printDoc" aria-hidden="true"></div>
 <div class="dock" id="dock"><span>概算合計 <b id="dockTotal">—</b></span><a href="#slip">内訳を見る</a></div>
 
-<script src="pricing.js"></script>
-<script src="advisor.js"></script>
+<!-- ?v= は更新のたびに変えます（ブラウザに古いファイルが残らないように） -->
+<script src="pricing.js?v=20261224b"></script>
+<script src="advisor.js?v=20261224b"></script>
 <script>
 // 必要なファイルが読み込めなかったときに、白紙ではなく原因を表示する
 if (!window.FUNERAL_PRICING || !window.FUNERAL_ADVISOR) {
@@ -441,16 +442,15 @@ function renderQ() {
 }
 
 // ===== 見積書（PDF）・LINE共有・保存 =====
-const SAVE_KEY = 'lupinus-estimate-v1';
 const nowTxt = d => { const pad = n => String(n).padStart(2, '0'); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 function shareBox() {
   return `<div class="consult"><h3>お見積もりを残す・ご家族と共有する</h3>
     <div class="sharebtns">
       <button type="button" class="cbtn ghostc" id="pdfBtn"><b>見積書をPDFで保存する</b><span>印刷の画面で「PDFに保存」を選んでください</span></button>
       <a class="cbtn ghostc line" id="lineBtn" href="#" target="_blank" rel="noopener"><b>見積もり内容を家族にLINEで共有する</b><span>金額と当社の連絡先が入った文章を送れます</span></a>
-      <button type="button" class="cbtn ghostc" id="saveBtn"><b>見積もり内容を保存する</b><span>このスマートフォン・パソコンに保存し、トップからまた開けます</span></button>
+      <a class="cbtn ghostc" id="selfMail" href="mailto:"><b>見積もり内容を自分にメールで送る</b><span>メールアプリが開きます。宛先にご自分のメールアドレスを入れて送ってください</span></a>
     </div>
-    <p class="cnote" id="saveMsg" aria-live="polite"></p>
+    <p class="cnote">メールアプリやLINEが開かない場合は、見積書をPDFで保存してください。</p>
   </div>`;
 }
 function shareText() {
@@ -466,6 +466,15 @@ function shareText() {
   out.push(C.name || '', C.freeDial ? 'フリーダイヤル ' + C.freeDial : '', C.url || '');
   return out.filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
 }
+function selfMailHref() {
+  const sub = 'お葬式のお見積もり（' + (P.company && P.company.name || '') + '）';
+  return 'mailto:?subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(shareText() + '\n\n▼お見積もりの詳細（全項目）\n' + detailLines().join('\n'));
+}
+function detailLines() {
+  const t = totals(), out = [];
+  ['A', 'B', 'C', 'other'].forEach(k => { if (!t.L[k].length) return; out.push(`【${SECTION[k]}】`); t.L[k].forEach(l => out.push(`・${l.label}${l.showQty ? `（${l.unit.toLocaleString('ja-JP')}円×${l.qty}）` : ''}：${l.neg ? '−' + yen(-l.amount) : l.free ? '無料' : yen(l.amount)}`)); });
+  return out;
+}
 function lineHref() { return 'https://line.me/R/share?text=' + encodeURIComponent(shareText()); }
 function printDoc() {
   const t = totals(), p = plan(), C = P.company || {}, mi = memberInfo(), mm = memMode(S.memStatus, S.purpose);
@@ -478,12 +487,8 @@ function printDoc() {
     ${mi && mm === 'ref' ? `<p>会員価格（参考）：${yen(t.grand - mi.save)}　${esc(window.FUNERAL_ADVISOR.member.refNote)}</p>` : ''}
     ${['A', 'B', 'C', 'other'].filter(k => t.L[k].length).map(k => `<h2>${SECTION[k]}　${yen(t[k])}</h2><table class="pd-lines">${t.L[k].map(row).join('')}</table>`).join('')}
     <p class="pd-note">葬儀ご請求額 ${yen(t.invoice)} ＋ 立替分 ${yen(t.other)}<br>10%対象 ${yen(t10)}（内消費税 ${yen(t10 - t10 / 1.1)}）／8%対象 ${yen(t8)}（内消費税 ${yen(t8 - t8 / 1.08)}）／立替分は消費税計算の対象外です。<br>※本書は概算のお見積もりです。実際の金額は担当者がご説明いたします。※お布施は含まれておりません。</p>
-    <div class="pd-co"><b>${esc(C.name || '')}</b><br>${esc(C.zip || '')} ${esc(C.address || '')}<br>フリーダイヤル ${esc(C.freeDial || '')}<br>${esc(C.url || '')}</div>`;
+    <div class="pd-co">${[C.name && `<b>${esc(C.name)}</b>`, (C.zip || C.address) && esc([C.zip, C.address].filter(Boolean).join(' ')), C.freeDial && 'フリーダイヤル ' + esc(C.freeDial), C.url && esc(C.url)].filter(Boolean).join('<br>')}</div>`;
 }
-function saveEstimate() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ at: Date.now(), S })); return true; } catch (e) { return false; }
-}
-function loadSaved() { try { const x = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); return x && x.S && x.S.planId ? x : null; } catch (e) { return null; } }
 function consultBox() {
   const c = P.contact; if (!c) return '';
   return `<div class="consult"><h3>このお見積もりについて相談する</h3>
@@ -577,6 +582,7 @@ function setNum(key, n, max) {
 document.addEventListener('click', e => {
   const m = e.target.closest('#mailBtn'); if (m) { m.href = mailHref(); return; }
   const ln = e.target.closest('#lineBtn'); if (ln) { ln.href = lineHref(); track('line'); return; }
+  const sm = e.target.closest('#selfMail'); if (sm) { sm.href = selfMailHref(); track('selfmail'); return; }
   const jm = e.target.closest('#joinMail'); if (jm) { jm.href = mailHref().replace(/subject=[^&]*/, 'subject=' + encodeURIComponent('安らぎ会の入会相談')); return; }
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
@@ -602,7 +608,6 @@ document.addEventListener('click', e => {
   }
   else if (d.qreset) { delete S.qo[d.qreset]; render(); }
   else if (b.id === 'pdfBtn') { printDoc(); track('pdf'); try { window.print(); } catch (err) {} }
-  else if (b.id === 'saveBtn') { const ok = saveEstimate(); track('save'); document.getElementById('saveMsg').textContent = ok ? `保存しました（${nowTxt(new Date())}）。このブラウザでトップを開くと「保存したお見積もりを見る」から開けます。` : 'この端末では保存できませんでした。PDFでの保存をお試しください。'; }
   else if (b.id === 'next') go(S.step + 1);
   else if (b.id === 'back') go(S.step - 1);
   else if (b.id === 'reset') { S = { step: 0, format: null, planId: null, member: null, memStatus: null, purpose: null, ...freshValues('hall') }; render(); }
@@ -792,7 +797,6 @@ function renderHome() {
     <div class="doors">
       <button type="button" class="door main" data-view="quiz"><b>${esc(h.advisor.title)}</b><span>${esc(h.advisor.sub)}</span></button>
       <button type="button" class="door" data-view="sim"><b>${esc(h.simulator.title)}</b><span>${esc(h.simulator.sub)}</span></button>
-      ${(() => { const sv = loadSaved(); return sv ? `<button type="button" class="door" id="openSaved"><b>保存したお見積もりを見る</b><span>${nowTxt(new Date(sv.at))} に保存（${esc((P.plans.find(p => p.id === sv.S.planId) || {}).name || '')}）</span></button>` : ''; })()}
       <a class="door urg" href="${telHref()}" data-urgent="1"><b>${esc(h.urgent.title)}</b><span>${esc(h.urgent.sub)}</span><span class="tel">☎ ${esc(P.contact.phone)}</span></a>
     </div>
     <p class="mlink">${esc(h.noInput)}</p>${PRIV()}`;
@@ -1001,7 +1005,6 @@ document.addEventListener('click', e => {
   else if (d.pmstat) { V.mem = { status: d.pmstat, purpose: null }; renderProp(); document.getElementById('memBox').scrollIntoView({ block: 'nearest' }); }
   else if (d.pmpur) { V.mem.purpose = d.pmpur; renderProp(); document.getElementById('memBox').scrollIntoView({ block: 'nearest' }); }
   else if (b.id === 'giftsOn' || b.id === 'giftsOff') { V.adj.giftsOn = b.id === 'giftsOn'; ['giftWake', 'giftFuneral', 'letter'].forEach(k => delete V.adj[k]); renderProp(); }
-  else if (b.id === 'openSaved') { const sv = loadSaved(); if (sv) { S = { ...sv.S, step: STEPS.length - 1 }; V.fromProp = false; show('sim'); window.scrollTo({ top: 0 }); } }
   else if (b.id === 'redo') { V.a = {}; V.q = 0; V.adj = null; show('quiz'); window.scrollTo({ top: 0 }); }
   else if (b.id === 'toProp') { show('prop'); document.getElementById('ests').scrollIntoView({ block: 'start' }); }
   else if (d.detail) {
