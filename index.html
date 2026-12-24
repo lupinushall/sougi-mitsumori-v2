@@ -80,8 +80,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;padding-block:24p
 .gnote span{display:block;font-size:14px;color:var(--mute);white-space:pre-line}
 .consult{margin-top:24px;border-top:1px solid var(--line);padding-top:20px}
 .consult h3{font:700 20px/1.4 "Noto Serif JP",serif;margin:0 0 12px}
-.cbtn{display:flex;flex-direction:column;gap:2px;text-decoration:none;background:var(--v);color:var(--on);border-radius:10px;padding:14px 18px;min-height:56px}
-.cbtn b{font-size:18px}
+.cbtn{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:center;text-decoration:none;background:var(--v);color:var(--on);border-radius:10px;padding:14px 18px;min-height:56px}
+.cbtn b{font-size:18px;grid-column:2}
+.cbtn>span{grid-column:2}
+.cbtn .ico{grid-row:1/3;grid-column:1;width:32px;height:32px}
+.cbtn.line .ico{color:#06c755}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn .ico{width:22px;height:22px;flex:none}
 .cbtn span{font-size:14px}
 .cbtn.tel{background:var(--bg);color:var(--v);border:2px solid var(--v);margin-top:14px}
 .cbtn.tel span{font-size:18px;font-weight:700;letter-spacing:.02em}
@@ -207,6 +212,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;padding-block:24p
 .budget h3,.qtybox h3{margin:12px 0 6px;font-size:18px}
 .budget p{margin:0}
 #printDoc{display:none}
+#mailPick{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.mp-box{background:var(--bg);color:var(--ink);border-radius:14px;padding:22px;max-width:460px;width:100%}
+.mp-box h3{font:700 20px/1.4 "Noto Serif JP",serif;margin:0 0 8px}
+.mp-btns{display:grid;gap:10px}
+.mp-btns .btn{text-align:center;text-decoration:none;font-size:17px;min-height:50px;display:flex;align-items:center;justify-content:center}
 .sharebtns{display:grid;gap:12px}
 .cbtn.ghostc{background:var(--bg);color:var(--v);border:2px solid var(--v);font:inherit;text-align:left;cursor:pointer;width:100%}
 .cbtn.ghostc span{color:var(--ink)}
@@ -245,7 +255,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;padding-block:24p
     <ol class="steps" id="steps"></ol>
     <div class="q" id="q"></div>
     <div class="nav">
-      <button class="btn ghost" id="back" type="button">戻る</button>
+      <button class="btn ghost" id="back" type="button"><svg class="ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>戻る</button>
       <button class="btn" id="next" type="button">次へ</button>
     </div>
   </section>
@@ -269,6 +279,9 @@ if (!window.FUNERAL_PRICING || !window.FUNERAL_ADVISOR) {
 <script>
 {
 const P = window.FUNERAL_PRICING;
+// ボタンの頭に付けるアイコン（線画）
+const IC = {doc: '<svg class="ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 16h7M8.5 9h3"/></svg>', chat: '<svg class="ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4C6.8 4 3 7.2 3 11.2c0 3.6 3 6.5 7.2 7.1.3.1.6.3.6.6l-.2 1.6c0 .4.4.6.7.4 2.6-1.4 6.7-4.2 8.3-6.6.9-1.2 1.4-2.3 1.4-3.1C21 7.2 17.2 4 12 4z"/><path d="M8.5 11.2h.01M12 11.2h.01M15.5 11.2h.01" stroke-width="2.6"/></svg>', mail: '<svg class="ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>', staff: '<svg class="ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M2.5 19c.4-3.2 2.6-5 5.5-5s5.1 1.8 5.5 5"/><rect x="13.5" y="9" width="8" height="6" rx="1"/><path d="m13.8 9.6 3.7 2.8 3.7-2.8"/></svg>', tel: '<svg class="ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4-2 1.4a12 12 0 0 0 6.5 6.5l1.4-2 4 1.4v2.6A1.6 1.6 0 0 1 18.9 19 15.5 15.5 0 0 1 5 5.1a1.6 1.6 0 0 1 1.6-1.6z"/></svg>', undo: '<svg class="ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>'};
+
 const yen = n => Math.round(n).toLocaleString('ja-JP') + '円';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STEPS = [
@@ -428,7 +441,7 @@ function renderQ() {
       ${t.prov ? '<p class="note">「仮単価」と表示された項目は、正式な単価が決まっていないため仮の金額で計算しています。</p>' : ''}
       ${shareBox()}
       ${consultBox()}
-      <p style="margin-top:20px"><button class="btn ghost" type="button" id="reset">最初からやり直す</button></p>`;
+      <p style="margin-top:20px"><button class="btn ghost" type="button" id="reset">${IC.undo}最初からやり直す</button></p>`;
   } else {
     body = `<div class="rows">${P.items.filter(i => visible(i) && i.step === id).map((it, i, arr) => (it.group && it.group !== arr[i - 1]?.group ? `<h3 class="grp">${it.group === 'flowers' ? '供物生花（祭壇の両脇に飾るお花）' : ''}</h3>` : '') + rowItem(it)).join('')}</div>`;
   }
@@ -446,9 +459,9 @@ const nowTxt = d => { const pad = n => String(n).padStart(2, '0'); return `${d.g
 function shareBox() {
   return `<div class="consult"><h3>お見積もりを残す・ご家族と共有する</h3>
     <div class="sharebtns">
-      <button type="button" class="cbtn ghostc" id="pdfBtn"><b>見積書をPDFで保存する</b><span>印刷の画面で「PDFに保存」を選んでください</span></button>
-      <a class="cbtn ghostc line" id="lineBtn" href="#" target="_blank" rel="noopener"><b>見積もり内容を家族にLINEで共有する</b><span>金額と当社の連絡先が入った文章を送れます</span></a>
-      <a class="cbtn ghostc" id="selfMail" href="mailto:"><b>見積もり内容を自分にメールで送る</b><span>メールアプリが開きます。宛先にご自分のメールアドレスを入れて送ってください</span></a>
+      <button type="button" class="cbtn ghostc" id="pdfBtn">${IC.doc}<b>見積書をPDFで保存する</b><span>印刷の画面で「PDFに保存」を選んでください</span></button>
+      <a class="cbtn ghostc line" id="lineBtn" href="#" target="_blank" rel="noopener">${IC.chat}<b>見積もり内容を家族にLINEで共有する</b><span>金額と当社の連絡先が入った文章を送れます</span></a>
+      <a class="cbtn ghostc" id="selfMail" href="mailto:">${IC.mail}<b>見積もり内容を自分にメールで送る</b><span>メールの作成画面が開きます。宛先にご自分のメールアドレスを入れて送ってください</span></a>
     </div>
     <p class="cnote">メールアプリやLINEが開かない場合は、見積書をPDFで保存してください。</p>
   </div>`;
@@ -492,9 +505,9 @@ function printDoc() {
 function consultBox() {
   const c = P.contact; if (!c) return '';
   return `<div class="consult"><h3>このお見積もりについて相談する</h3>
-    ${c.email ? `<a class="cbtn" id="mailBtn" href="mailto:${esc(c.email)}"><b>この内容でスタッフに相談する</b><span>試算した内容をメールで担当者に伝えて相談できます</span></a>
-    <p class="cnote">メールアプリが開き、お見積もりの内容と日時が入った状態になります。お名前とご連絡先を書き添えて送信してください。開かない場合は ${esc(c.email)} 宛にお送りください。</p>` : ''}
-    ${c.phone ? `<a class="cbtn tel" href="tel:${esc(c.phone.replace(/[^0-9+]/g, ''))}"><b>電話で相談する</b><span>${esc(c.phone)}</span></a>` : ''}
+    ${c.email ? `<a class="cbtn" id="mailBtn" href="mailto:${esc(c.email)}">${IC.staff}<b>この内容でスタッフに相談する</b><span>試算した内容をメールで担当者に伝えて相談できます</span></a>
+    <p class="cnote">メールの作成画面が開き、お見積もりの内容と日時が入った状態になります。お名前とご連絡先を書き添えて送信してください。開かない場合は ${esc(c.email)} 宛にお送りください。</p>` : ''}
+    ${c.phone ? `<a class="cbtn tel" href="tel:${esc(c.phone.replace(/[^0-9+]/g, ''))}">${IC.tel}<b>電話で相談する</b><span>${esc(c.phone)}</span></a>` : ''}
   </div>`;
 }
 function mailHref() {
@@ -814,7 +827,7 @@ function renderQuiz() {
     <div class="choices${pics ? ' pics' : ''}">${q.choices.map(c => `<button type="button" class="choice" data-ans="${c.id}" aria-pressed="${sel(c.id)}">${c.image ? `<img src="${esc(c.image)}" alt="" loading="lazy">` : ''}${esc(c.label)}</button>`).join('')}</div>
     ${q.type === 'multi' ? `<p class="empty" style="margin-top:8px">${(cur || []).length} / ${q.max} つ選択中</p>` : ''}
     <div class="nav">
-      <button class="btn ghost" type="button" id="qBack">戻る</button>
+      <button class="btn ghost" type="button" id="qBack">${IC.undo}戻る</button>
       ${q.type === 'multi' || q.skippable || answered ? `<span style="display:flex;gap:12px;align-items:center">${q.skippable && !answered ? '<button class="skip" type="button" id="qSkip">答えずに進む</button>' : ''}<button class="btn" type="button" id="qNext" ${answered || q.skippable ? '' : 'disabled'}>${V.q === Q.length - 1 ? 'ご提案を見る' : '次へ'}</button></span>` : ''}
     </div>${pics ? PHOTO_NOTE : ''}${PRIV()}`;
 }
@@ -933,9 +946,9 @@ function renderProp() {
     ${AD.commonService && AD.commonService.items.length ? `<div class="sugg" style="border-style:solid"><b>${esc(AD.commonService.title)}</b><ul>${AD.commonService.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
     <h3>スタッフに無料で相談する</h3>
     <div style="max-width:520px">
-      <a class="cbtn" id="propMail" href="mailto:${esc(P.contact.email)}"><b>この内容で相談する</b><span>ご回答とおすすめの内容を担当者に伝えて相談できます</span></a>
-      <p class="cnote">メールアプリが開き、ご回答とおすすめの内容が入った状態になります。お名前とご連絡先を書き添えて送信してください。開かない場合は ${esc(P.contact.email)} 宛にお送りください。</p>
-      <a class="cbtn tel" href="${telHref()}"><b>電話で相談する</b><span>${esc(P.contact.phone)}</span></a>
+      <a class="cbtn" id="propMail" href="mailto:${esc(P.contact.email)}">${IC.staff}<b>この内容で相談する</b><span>ご回答とおすすめの内容を担当者に伝えて相談できます</span></a>
+      <p class="cnote">メールの作成画面が開き、ご回答とおすすめの内容が入った状態になります。お名前とご連絡先を書き添えて送信してください。開かない場合は ${esc(P.contact.email)} 宛にお送りください。</p>
+      <a class="cbtn tel" href="${telHref()}">${IC.tel}<b>電話で相談する</b><span>${esc(P.contact.phone)}</span></a>
     </div>
     <p style="margin-top:24px"><button class="btn ghost" type="button" id="redo">質問に答え直す</button></p>${PHOTO_NOTE}${PRIV()}`;
   return d;
@@ -1021,6 +1034,48 @@ document.addEventListener('change', e => { const k = e.target.dataset?.num; if (
 function markAdj(key) { if (key === 'a:wake' || key === 'a:funeral') { ['giftWake', 'giftFuneral', 'letter'].forEach(k => delete V.adj[k]); V.adj.edited = true; } }
 document.getElementById('urgTel').href = telHref();
 document.getElementById('urgTel').textContent = '☎ ' + P.contact.phone;
+// ===== PCでのメール：メールアプリが設定されていないと mailto が何も起こさないため、送り方を選ぶ画面を出す =====
+const isPC = () => { const ua = navigator.userAgent; return !/Android|iPhone|iPad|iPod|Mobile/i.test(ua) && !(/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); };
+function parseMailto(href) {
+  const [head, q = ''] = href.replace(/^mailto:/, '').split('?');
+  const p = new URLSearchParams(q.replace(/\+/g, '%2B'));
+  return { to: decodeURIComponent(head || ''), subject: p.get('subject') || '', body: p.get('body') || '' };
+}
+function openMailPick(href) {
+  const m = parseMailto(href), enc = encodeURIComponent;
+  const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${enc(m.to)}&su=${enc(m.subject)}&body=${enc(m.body)}`;
+  const outlook = `https://outlook.live.com/mail/0/deeplink/compose?to=${enc(m.to)}&subject=${enc(m.subject)}&body=${enc(m.body)}`;
+  let el = document.getElementById('mailPick');
+  if (!el) { el = document.createElement('div'); el.id = 'mailPick'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="mp-box" role="dialog" aria-modal="true" aria-labelledby="mpT"><h3 id="mpT">メールの送り方を選んでください</h3>
+    <p class="empty" style="margin:0 0 10px">${m.to ? `宛先：<b>${esc(m.to)}</b>` : '宛先は空欄です。ご自分のメールアドレスを入れて送ってください。'}</p>
+    <div class="mp-btns">
+      <a class="btn" href="${esc(gmail)}" target="_blank" rel="noopener" data-mp="gmail">Gmailで開く</a>
+      <a class="btn" href="${esc(outlook)}" target="_blank" rel="noopener" data-mp="outlook">Outlookで開く</a>
+      <a class="btn ghost" href="${esc(href)}" data-mp="app">メールアプリで開く</a>
+      <button type="button" class="btn ghost" id="mpCopy">内容をコピーする</button>
+    </div>
+    <p class="cnote" id="mpMsg" aria-live="polite">コピーした場合は、お使いのメールに貼り付けて${m.to ? ` ${esc(m.to)} 宛に` : ''}お送りください。</p>
+    <p style="margin:12px 0 0"><button type="button" class="btn ghost" id="mpClose">閉じる</button></p></div>`;
+  el.hidden = false;
+  el._text = (m.to ? '宛先：' + m.to + '\n' : '') + '件名：' + m.subject + '\n\n' + m.body;
+  el.querySelector('[data-mp="gmail"]').focus();
+}
+document.addEventListener('click', e => {
+  const pick = document.getElementById('mailPick');
+  if (pick && !pick.hidden) {
+    if (e.target.id === 'mpClose' || e.target === pick || e.target.closest('[data-mp]')) { pick.hidden = true; return; }
+    if (e.target.id === 'mpCopy') {
+      const msg = document.getElementById('mpMsg'), done = () => { msg.textContent = 'コピーしました。お使いのメールに貼り付けてお送りください。'; };
+      const fallback = () => { const ta = document.createElement('textarea'); ta.value = pick._text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (err) { msg.textContent = 'コピーできませんでした。'; } ta.remove(); };
+      try { navigator.clipboard.writeText(pick._text).then(done, fallback); } catch (err) { fallback(); }
+    }
+    return;
+  }
+  const a = e.target.closest('a[href^="mailto:"]');
+  if (a && !e.defaultPrevented && isPC()) { e.preventDefault(); openMailPick(a.getAttribute('href')); }
+});
+document.addEventListener('keydown', e => { const pick = document.getElementById('mailPick'); if (e.key === 'Escape' && pick && !pick.hidden) pick.hidden = true; });
 // 自動テスト用（画面の動作には影響しません）
 window.__FUNERAL_TEST = { diagnose: (answers, adj) => { V.a = answers; V.adj = adj || null; return diagnose(); }, buildState, totalsOf: st => withState(st, totals), quantities };
 
