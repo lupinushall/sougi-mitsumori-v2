@@ -939,7 +939,7 @@ function renderProp() {
     ${d.flowerUp || d.flowersAddable ? `<div class="budget"><h3>お花をさらに充実させる場合</h3><ul class="why">
       ${d.flowerUp ? `<li>${esc(planOf(d.flowerUp.plan).name)}（${esc(planOf(d.flowerUp.plan).tagline)}）に変更：<b>＋${yen(d.flowerUp.basis - d.rec.basis)}</b></li>` : ''}
       ${d.flowersAddable ? P.items.filter(it => it.group === 'flowers' && it.enabled !== false).map(it => `<li>${esc(it.label)}を追加：1対 <b>＋${yen(it.unitPrice)}</b></li>`).join('') : ''}
-      </ul>${d.flowersAddable ? `<p class="empty" style="margin:4px 0 0">供物生花は詳細見積もりの「⑥供物生花・会場費用・霊柩車・遺影写真」で0〜${d.flowerMax}対まで追加できます。</p>` : ''}</div>` : ''}
+      </ul>${d.flowersAddable ? `<p class="empty" style="margin:4px 0 0">供物生花は詳細見積もりの「⑥供物生花・会場費用・霊柩車・遺影写真」で追加できます。</p>` : ''}</div>` : ''}
     <div class="actions">
       <button type="button" class="btn" data-detail="${d.rec.plan}">この内容で詳しく見積もりをする</button>
       <button type="button" class="btn ghost" id="cmpBtn" aria-expanded="${!!compare}">${compare ? '比較表を閉じる' : d.opts.length + 'つのプランの違いを見る'}</button>
