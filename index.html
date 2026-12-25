@@ -265,8 +265,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;padding-block:24p
 <div class="dock" id="dock"><span>概算合計 <b id="dockTotal">—</b></span><a href="#slip">内訳を見る</a></div>
 
 <!-- ?v= は更新のたびに変えます（ブラウザに古いファイルが残らないように） -->
-<script src="pricing.js?v=20261224b"></script>
-<script src="advisor.js?v=20261224b"></script>
+<script src="pricing.js?v=20261225b"></script>
+<script src="advisor.js?v=20261225b"></script>
 <script>
 // 必要なファイルが読み込めなかったときに、白紙ではなく原因を表示する
 if (!window.FUNERAL_PRICING || !window.FUNERAL_ADVISOR) {
@@ -638,6 +638,12 @@ const AD = window.FUNERAL_ADVISOR;
 const Q = AD.questions;
 let V = window.claude?.hot?.data?.V || { view: 'home', q: 0, a: {}, adj: null, mem: { status: null, purpose: null } };
 if (!V.mem) V.mem = { status: null, purpose: null };
+// 新しく質問を始めるとき・「質問に答え直す」とき：回答・会員状況・人数や数量・比較表示・詳細見積もりの選択をすべて初期化する
+// （通常の「戻る」や「提案画面に戻る」では呼ばない＝入力を保持）
+function resetAdvisor() {
+  V.q = 0; V.a = {}; V.adj = null; V.mem = { status: null, purpose: null }; V.compare = false; V.fromProp = false;
+  S = { step: 0, format: null, planId: null, member: null, memStatus: null, purpose: null, ...freshValues('hall') };
+}
 const pmode = () => memMode(V.mem.status, V.mem.purpose);
 const telHref = () => 'tel:' + P.contact.phone.replace(/[^0-9+]/g, '');
 const choiceOf = (qid, id) => Q.find(q => q.id === qid).choices.find(c => c.id === id);
@@ -742,7 +748,7 @@ function diagnose() {
     o.warn = '';
     if (!unknown || adj.edited) {
       // 最大人数は画面に出さない（判定にだけ使う）
-      if (p.format === 'direct' && n > AD.overGuests.directLimit) o.warn = AD.overGuests.direct;
+      if (p.format === 'direct' && n > AD.overGuests.directLimit) o.warn = AD.overGuests.directShort; // 詳しい説明は上部に1回だけ
       else if (g.recommended && n > g.recommended) o.warn = p.format === 'direct' ? fill(AD.overGuests.directPlan, g.recommended) : fill(AD.overGuests.plan, g.recommended) + (g.capacity && n > g.capacity ? AD.overGuests.capacity : '');
     }
   });
@@ -793,9 +799,16 @@ function diagnose() {
     const fit = same.filter(x => x.basis < bud.max).sort((x, y) => y.basis - x.basis)[0] || null;
     const altKey = mode === 'join' ? 'joined' : mode === 'ref' ? 'member' : null;
     const fitM = altKey ? same.filter(x => x[altKey] < bud.max).sort((x, y) => y[altKey] - x[altKey])[0] || null : null;
+    // 予算内のプランでも、希望人数が想定人数を超える場合は要相談と明記する
+    const n = adj.funeral, guestsOk = (!unknown || adj.edited);
+    const overOf = x => { if (!x || !guestsOk) return null; const p = planOf(x.plan), g = p.guests || {};
+      if (p.format === 'direct' && n > AD.overGuests.directLimit) return { n, rec: null };
+      return g.recommended && n > g.recommended ? { n, rec: g.recommended } : null; };
+    if (fit) fit.over = overOf(fit);
+    if (fitM) fitM.over = overOf(fitM);
     budget = { label: bud.label, max: bud.max, over: rec.basis - bud.max, altKey, alt: altKey ? rec[altKey] : null, fit, fitM };
   }
-  const directBig = rp.format === 'direct' && !unknown && adj.funeral > AD.overGuests.directLimit;
+  const directBig = rp.format === 'direct' && (!unknown || adj.edited) && adj.funeral > AD.overGuests.directLimit;
   const flowerUp = vals.includes('flowers') ? opts.find(o => o.role === 'high') : null;
   return { mode, fee, directBig, kind, oneday: b.oneday, opts, rec, title, intro, reasons: reasons.slice(0, 3), suggests, budget, unknown, adj,
     savings: (vals.includes('cost') || budget) ? savings(rec.plan) : [], flowerUp, flowersAddable: vals.includes('flowers'), flowerMax: P.items.find(it => it.id === 'flowerStd')?.maxByFormat?.[rp.format] ?? 5 };
@@ -843,7 +856,7 @@ function qtyBox(d) {
     rows.push(['会葬礼状', stepper('a:letter', recQ.letter, '枚', 999)]);
   }
   return `<div class="qtybox"><h3>人数と数量の確認</h3>
-    <p class="empty" style="margin:0 0 6px">3つのプランとも、この人数・数量で計算しています。変更すると金額も変わります。${d.unknown && !a.edited ? `人数が未定のため、${a.funeral}名で仮に計算しています。` : ''}${d.oneday ? '一日葬のため、お通夜の参列と通夜会葬御礼品はありません。' : ''}</p>
+    <p class="empty" style="margin:0 0 6px">表示されているすべてのプランを、同じ人数・数量で計算しています。変更すると金額も変わります。${d.unknown && !a.edited ? `人数が未定のため、${a.funeral}名で仮に計算しています。` : ''}${d.oneday ? '一日葬のため、お通夜の参列と通夜会葬御礼品はありません。' : ''}</p>
     <div class="rows">${rows.map(([l, c]) => `<div class="row rq"><span class="lbl">${l}</span>${c}</div>`).join('')}</div>
     <p class="empty" style="margin:8px 0 0">${esc(AD.giftNote)}</p>
     ${a.giftsOn ? `<p class="empty" style="margin:8px 0 0">会葬御礼品はフェイスタオル（660円）、会葬礼状（88円）で計算しています。品物は詳細見積もりで変更できます。</p><button type="button" class="skip" id="giftsOff">御礼品・礼状を見積もりから外す</button>`
@@ -914,8 +927,8 @@ function renderProp() {
       <ul class="why">
         ${B.altKey === 'joined' ? `<li>ご入会の場合（会員価格＋入会金）：<b>${yen(B.alt)}</b>${B.alt < B.max ? '（ご予算内）' : `（ご予算の上限を ${yen(B.alt - B.max)} 上回ります）`}</li>` : ''}
         ${B.altKey === 'member' ? `<li>会員価格（参考）：<b>${yen(B.alt)}</b>${B.alt < B.max ? '（ご予算内）' : ''}　<span class="empty">${esc(AD.member.refNote)}</span></li>` : ''}
-        ${B.fit ? `<li>ご予算内のプラン：${esc(planOf(B.fit.plan).name)} <b>${yen(B.fit.basis)}</b></li>` : ''}
-        ${B.fitM && (!B.fit || B.fitM.plan !== B.fit.plan) ? `<li>${B.altKey === 'joined' ? 'ご入会の場合に' : '会員価格（参考）なら'}ご予算内のプラン：${esc(planOf(B.fitM.plan).name)} <b>${yen(B.fitM[B.altKey])}</b></li>` : ''}
+        ${B.fit ? `<li>ご予算内のプラン：${esc(planOf(B.fit.plan).name)} <b>${yen(B.fit.basis)}</b>${budOver(B.fit)}</li>` : ''}
+        ${B.fitM && (!B.fit || B.fitM.plan !== B.fit.plan) ? `<li>${B.altKey === 'joined' ? 'ご入会の場合に' : '会員価格（参考）なら'}ご予算内のプラン：${esc(planOf(B.fitM.plan).name)} <b>${yen(B.fitM[B.altKey])}</b>${budOver(B.fitM)}</li>` : ''}
         ${!B.fit && !B.fitM ? '<li>同じ形式のプランではご予算内に収まりません。ご予算に合わせた方法をスタッフがご相談に応じます。</li>' : ''}
       </ul></div>` : ''}
     ${d.savings.length ? `<div class="budget"><h3>費用を抑えるための見直し候補</h3>
@@ -954,6 +967,10 @@ function renderProp() {
   return d;
 }
 
+function budOver(x) {
+  if (!x.over) return '';
+  return `<br><span class="warnx">要相談：ご希望の人数（${x.over.n}名）が、このプランの想定人数${x.over.rec ? `（${x.over.rec}名程度）` : ''}を超えています。このプランで行えるかどうかは、スタッフにご相談ください。</span>`;
+}
 function propMailHref() {
   const d = diagnose(), dt = new Date(), pad = n => String(n).padStart(2, '0'), q = quantities(d.rec.plan);
   const when = `${dt.getFullYear()}年${dt.getMonth() + 1}月${dt.getDate()}日 ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
@@ -1001,7 +1018,7 @@ document.addEventListener('click', e => {
   if (t.closest('[data-urgent]')) { track('urgent'); return; }
   const b = t.closest('button'); if (!b) return;
   const d = b.dataset;
-  if (d.view) { if (d.view === 'quiz') { V.q = 0; track('start'); } if (d.view === 'sim') V.fromProp = false; show(d.view); window.scrollTo({ top: 0 }); }
+  if (d.view) { if (d.view === 'quiz') { resetAdvisor(); track('start'); } if (d.view === 'sim') V.fromProp = false; show(d.view); window.scrollTo({ top: 0 }); }
   else if (d.ans) {
     const q = Q[V.q];
     if (q.type === 'multi') {
@@ -1018,7 +1035,7 @@ document.addEventListener('click', e => {
   else if (d.pmstat) { V.mem = { status: d.pmstat, purpose: null }; renderProp(); document.getElementById('memBox').scrollIntoView({ block: 'nearest' }); }
   else if (d.pmpur) { V.mem.purpose = d.pmpur; renderProp(); document.getElementById('memBox').scrollIntoView({ block: 'nearest' }); }
   else if (b.id === 'giftsOn' || b.id === 'giftsOff') { V.adj.giftsOn = b.id === 'giftsOn'; ['giftWake', 'giftFuneral', 'letter'].forEach(k => delete V.adj[k]); renderProp(); }
-  else if (b.id === 'redo') { V.a = {}; V.q = 0; V.adj = null; show('quiz'); window.scrollTo({ top: 0 }); }
+  else if (b.id === 'redo') { resetAdvisor(); track('start'); show('quiz'); window.scrollTo({ top: 0 }); }
   else if (b.id === 'toProp') { show('prop'); document.getElementById('ests').scrollIntoView({ block: 'start' }); }
   else if (d.detail) {
     diagnose();
@@ -1077,7 +1094,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { const pick = document.getElementById('mailPick'); if (e.key === 'Escape' && pick && !pick.hidden) pick.hidden = true; });
 // 自動テスト用（画面の動作には影響しません）
-window.__FUNERAL_TEST = { diagnose: (answers, adj) => { V.a = answers; V.adj = adj || null; return diagnose(); }, buildState, totalsOf: st => withState(st, totals), quantities };
+window.__FUNERAL_TEST = { joinFee, diagnose: (answers, adj) => { V.a = answers; V.adj = adj || null; return diagnose(); }, buildState, totalsOf: st => withState(st, totals), quantities };
 
 window.claude?.hot?.snapshot?.(() => ({ S, V }));
 show(V.view);

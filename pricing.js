@@ -83,7 +83,7 @@ window.FUNERAL_PRICING = {
 
     { id: "hallPrev",   section: "B", formats: ["hall"],   step: "venue", label: "会場使用料（通夜前日より利用）", unitPrice: 22000, input: "check", default: false },
     { id: "hallMain",   section: "B", formats: ["hall"],   step: "venue", label: "会場使用料（通夜・葬儀）", image: "img/venue.jpg", unitPrice: 55000, input: "fixed", default: true, memberFree: true, hint: "安らぎ会会員は会員サービスで無料" },
-    { id: "hall7th", saving: "お寺で七日後に行う場合など", section: "B", formats: ["hall"],   step: "venue", label: "会場使用料（初七日）", unitPrice: 11000, input: "check", default: true },
+    { id: "hall7th", saving: "お寺で七日後に行う場合など", section: "B", formats: ["hall"],   step: "venue", label: "会場使用料（初七日）", unitPrice: 11000, input: "check", default: false },
     { id: "keep24",     section: "B", formats: ["direct"], step: "venue", label: "会場使用料（24時間ご遺体お預かり）", unitPrice: 22000, input: "check", default: true, memberFree: true, hint: "安らぎ会会員は会員サービスで無料" },
     { id: "hearseHall", section: "B", formats: ["hall"],   step: "venue", label: "霊柩車（洋型タイプ）", image: "img/hearse.jpg", unitPrice: 38500, input: "check", default: true },
     { id: "hearseDir",  section: "B", formats: ["direct"], step: "venue", label: "斎場までの霊柩車", image: "img/hearse.jpg", unitPrice: 38500, input: "check", default: true },
